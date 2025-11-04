@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16
+    container_name: postgresql_boilerplate_db
+    env_file:
+      - .env
+    volumes:
+      - pg_boilerplate_data:/var/lib/postgresql/data
+      - ./create-database.sh:/docker-entrypoint-initdb.d/create-database.sh
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.15"
+          memory: 128M
+        reservations:
+          cpus: "0.1"
+          memory: 100M
+    restart: unless-stopped
+    networks:
+      - pg_boilerplate_network
+
+volumes:
+  pg_boilerplate_data:
+
+networks:
+  pg_boilerplate_network:
+    driver: bridge
